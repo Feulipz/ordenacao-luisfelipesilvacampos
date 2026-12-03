@@ -8,6 +8,7 @@ void selectionSort(int v[], int n, Metricas *m);
 void insertionSort(int v[], int n, Metricas *m);
 void mergeSort(int v[], int n, Metricas *m);
 void quickSort(int v[], int n, Metricas *m);
+void heapSort(int v[], int n, Metricas *m);
 
 static int falhas = 0;   /* contador de testes que falharam */
 
@@ -218,12 +219,55 @@ static void testarQuick(void) {
     }
 }
 
+/* ---- Testes do Heap Sort ---- */
+static void testarHeap(void) {
+    /* Caso 1: aleatório, com valor repetido (5) */
+    int a[] = {5, 2, 9, 1, 5, 6};
+    Metricas m1 = {0, 0};
+    heapSort(a, 6, &m1);
+    verificar("heap - aleatorio", a, 6);
+
+    /* Caso 2: já ordenado */
+    int b[] = {1, 2, 3, 4, 5};
+    Metricas m2 = {0, 0};
+    heapSort(b, 5, &m2);
+    verificar("heap - ja ordenado", b, 5);
+
+    /* Caso 3: invertido */
+    int c[] = {5, 4, 3, 2, 1};
+    Metricas m3 = {0, 0};
+    heapSort(c, 5, &m3);
+    verificar("heap - invertido", c, 5);
+
+    /* Caso 4: bordas -> n=0 e n=1 não podem travar */
+    int d[] = {42};
+    Metricas m4 = {0, 0};
+    heapSort(d, 0, &m4);
+    heapSort(d, 1, &m4);
+    verificar("heap - n=0 e n=1", d, 1);
+
+    /* Caso 5: vetor grande (10.000 valores) */
+    int n = 10000;
+    int *g = malloc((size_t)n * sizeof(int));
+    if (g != NULL) {
+        srand(42);
+        for (int i = 0; i < n; i++) {
+            g[i] = rand() % 1000;
+        }
+        Metricas m5 = {0, 0};
+        heapSort(g, n, &m5);
+        verificar("heap - aleatorio n=10000", g, n);
+        free(g);
+    }
+}
+
 int main(void) {
     testarBubble();
     testarSelection();
     testarInsertion();
     testarMerge();
     testarQuick();
+    testarHeap();
 
     if (falhas > 0) {
         printf("\n%d teste(s) FALHARAM\n", falhas);
