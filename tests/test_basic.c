@@ -7,6 +7,7 @@ void bubbleSort(int v[], int n, Metricas *m);
 void selectionSort(int v[], int n, Metricas *m);
 void insertionSort(int v[], int n, Metricas *m);
 void mergeSort(int v[], int n, Metricas *m);
+void quickSort(int v[], int n, Metricas *m);
 
 static int falhas = 0;   /* contador de testes que falharam */
 
@@ -170,11 +171,59 @@ static void testarMerge(void) {
     }
 }
 
+/* ---- Testes do Quick Sort ---- */
+static void testarQuick(void) {
+    /* Caso 1: aleatório, com valor repetido (5) */
+    int a[] = {5, 2, 9, 1, 5, 6};
+    Metricas m1 = {0, 0};
+    quickSort(a, 6, &m1);
+    verificar("quick - aleatorio", a, 6);
+
+    /* Caso 2: já ordenado (com pivô fixo seria o pior caso) */
+    int b[] = {1, 2, 3, 4, 5};
+    Metricas m2 = {0, 0};
+    quickSort(b, 5, &m2);
+    verificar("quick - ja ordenado", b, 5);
+
+    /* Caso 3: invertido */
+    int c[] = {5, 4, 3, 2, 1};
+    Metricas m3 = {0, 0};
+    quickSort(c, 5, &m3);
+    verificar("quick - invertido", c, 5);
+
+    /* Caso 4: bordas -> n=0 e n=1 não podem travar */
+    int d[] = {42};
+    Metricas m4 = {0, 0};
+    quickSort(d, 0, &m4);
+    quickSort(d, 1, &m4);
+    verificar("quick - n=0 e n=1", d, 1);
+
+    /* Caso 5: todos iguais -> a partição não pode entrar em laço infinito */
+    int e[] = {7, 7, 7, 7, 7, 7};
+    Metricas m5 = {0, 0};
+    quickSort(e, 6, &m5);
+    verificar("quick - todos iguais", e, 6);
+
+    /* Caso 6: vetor grande já ordenado -> testa a escolha do pivô */
+    int n = 10000;
+    int *g = malloc((size_t)n * sizeof(int));
+    if (g != NULL) {
+        for (int i = 0; i < n; i++) {
+            g[i] = i;
+        }
+        Metricas m6 = {0, 0};
+        quickSort(g, n, &m6);
+        verificar("quick - ordenado n=10000", g, n);
+        free(g);
+    }
+}
+
 int main(void) {
     testarBubble();
     testarSelection();
     testarInsertion();
     testarMerge();
+    testarQuick();
 
     if (falhas > 0) {
         printf("\n%d teste(s) FALHARAM\n", falhas);
