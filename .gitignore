@@ -8,3 +8,4 @@ gmon.out
 /sort_profile
 /test_basic
 /bench_sort
+.vscode/
