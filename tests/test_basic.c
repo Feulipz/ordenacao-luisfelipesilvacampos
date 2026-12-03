@@ -2,12 +2,13 @@
 #include <stdlib.h>
 #include "../src/metricas.h"
 
-/* ---- PARTE 1: protótipo (a função está em src/basicos/bubble.c) ---- */
+/* ---- Protótipos (as funções estão em src/basicos/) ---- */
 void bubbleSort(int v[], int n, Metricas *m);
+void selectionSort(int v[], int n, Metricas *m);
 
 static int falhas = 0;   /* contador de testes que falharam */
 
-/* ---- PARTE 2: confere se o vetor está em ordem crescente ---- */
+/* Confere se o vetor está em ordem crescente */
 static int estaOrdenado(const int v[], int n) {
     for (int i = 0; i < n - 1; i++) {
         if (v[i] > v[i + 1]) {
@@ -27,7 +28,7 @@ static void verificar(const char *nome, const int v[], int n) {
     }
 }
 
-/* ---- PARTE 3: os casos de teste ---- */
+/* ---- Testes do Bubble Sort ---- */
 static void testarBubble(void) {
     /* Caso 1: aleatório, com valor repetido (5) */
     int a[] = {5, 2, 9, 1, 5, 6};
@@ -59,9 +60,42 @@ static void testarBubble(void) {
     verificar("bubble - n=0 e n=1", d, 1);
 }
 
-/* ---- PARTE 4: main ---- */
+/* ---- Testes do Selection Sort ---- */
+static void testarSelection(void) {
+    /* Caso 1: aleatório, com valor repetido (5) */
+    int a[] = {5, 2, 9, 1, 5, 6};
+    Metricas m1 = {0, 0};
+    selectionSort(a, 6, &m1);
+    verificar("selection - aleatorio", a, 6);
+
+    /* Caso 2: já ordenado -> sempre n(n-1)/2 comparações (n=5: 10) e 0 trocas */
+    int b[] = {1, 2, 3, 4, 5};
+    Metricas m2 = {0, 0};
+    selectionSort(b, 5, &m2);
+    verificar("selection - ja ordenado", b, 5);
+    if (m2.comparacoes != 10 || m2.trocas != 0) {
+        printf("[FALHOU] selection - metricas no ordenado (comp=%lu, trocas=%lu)\n",
+               m2.comparacoes, m2.trocas);
+        falhas++;
+    }
+
+    /* Caso 3: invertido */
+    int c[] = {5, 4, 3, 2, 1};
+    Metricas m3 = {0, 0};
+    selectionSort(c, 5, &m3);
+    verificar("selection - invertido", c, 5);
+
+    /* Caso 4: bordas -> n=0 e n=1 não podem travar */
+    int d[] = {42};
+    Metricas m4 = {0, 0};
+    selectionSort(d, 0, &m4);
+    selectionSort(d, 1, &m4);
+    verificar("selection - n=0 e n=1", d, 1);
+}
+
 int main(void) {
     testarBubble();
+    testarSelection();
 
     if (falhas > 0) {
         printf("\n%d teste(s) FALHARAM\n", falhas);
