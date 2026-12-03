@@ -5,6 +5,7 @@
 /* ---- Protótipos (as funções estão em src/basicos/) ---- */
 void bubbleSort(int v[], int n, Metricas *m);
 void selectionSort(int v[], int n, Metricas *m);
+void insertionSort(int v[], int n, Metricas *m);
 
 static int falhas = 0;   /* contador de testes que falharam */
 
@@ -93,9 +94,43 @@ static void testarSelection(void) {
     verificar("selection - n=0 e n=1", d, 1);
 }
 
+/* ---- Testes do Insertion Sort ---- */
+static void testarInsertion(void) {
+    /* Caso 1: aleatório, com valor repetido (5) */
+    int a[] = {5, 2, 9, 1, 5, 6};
+    Metricas m1 = {0, 0};
+    insertionSort(a, 6, &m1);
+    verificar("insertion - aleatorio", a, 6);
+
+    /* Caso 2: já ordenado -> melhor caso: n-1 comparações (n=5: 4) e 0 movimentações */
+    int b[] = {1, 2, 3, 4, 5};
+    Metricas m2 = {0, 0};
+    insertionSort(b, 5, &m2);
+    verificar("insertion - ja ordenado", b, 5);
+    if (m2.comparacoes != 4 || m2.trocas != 0) {
+        printf("[FALHOU] insertion - metricas no ordenado (comp=%lu, trocas=%lu)\n",
+               m2.comparacoes, m2.trocas);
+        falhas++;
+    }
+
+    /* Caso 3: invertido (pior caso) */
+    int c[] = {5, 4, 3, 2, 1};
+    Metricas m3 = {0, 0};
+    insertionSort(c, 5, &m3);
+    verificar("insertion - invertido", c, 5);
+
+    /* Caso 4: bordas -> n=0 e n=1 não podem travar */
+    int d[] = {42};
+    Metricas m4 = {0, 0};
+    insertionSort(d, 0, &m4);
+    insertionSort(d, 1, &m4);
+    verificar("insertion - n=0 e n=1", d, 1);
+}
+
 int main(void) {
     testarBubble();
     testarSelection();
+    testarInsertion();
 
     if (falhas > 0) {
         printf("\n%d teste(s) FALHARAM\n", falhas);
