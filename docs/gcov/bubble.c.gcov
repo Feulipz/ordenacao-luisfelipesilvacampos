@@ -1,0 +1,33 @@
+        -:    0:Source:src/basicos/bubble.c
+        -:    1:#include "../metricas.h"
+        -:    2:
+        -:    3:/*
+        -:    4: * Bubble Sort
+        -:    5: * Percorre o vetor várias vezes comparando vizinhos (v[j] e v[j+1]).
+        -:    6: * Se estiverem fora de ordem, troca. A cada passada, o maior valor
+        -:    7: * restante "borbulha" até o final do vetor.
+        -:    8: *
+        -:    9: * Otimização: se uma passada inteira não fizer nenhuma troca,
+        -:   10: * o vetor já está ordenado e podemos parar (melhor caso O(n)).
+        -:   11: */
+        5:   12:void bubbleSort(int v[], int n, Metricas *m) {
+       12:   13:    for (int i = 0; i < n - 1; i++) {
+        9:   14:        int trocou = 0;
+        -:   15:
+        -:   16:        /* Os últimos i elementos já estão na posição final */
+       37:   17:        for (int j = 0; j < n - 1 - i; j++) {
+       28:   18:            m->comparacoes++;              /* comparamos dois valores do vetor */
+       28:   19:            if (v[j] > v[j + 1]) {
+       16:   20:                int aux = v[j];            /* troca v[j] <-> v[j+1] */
+       16:   21:                v[j] = v[j + 1];
+       16:   22:                v[j + 1] = aux;
+       16:   23:                m->trocas++;               /* contamos 1 troca */
+       16:   24:                trocou = 1;
+        -:   25:            }
+        -:   26:        }
+        -:   27:
+        9:   28:        if (!trocou) {
+        2:   29:            break;                         /* nenhuma troca: já está ordenado */
+        -:   30:        }
+        -:   31:    }
+        5:   32:}

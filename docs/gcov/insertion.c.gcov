@@ -1,0 +1,33 @@
+        -:    0:Source:src/basicos/insertion.c
+        -:    1:#include "../metricas.h"
+        -:    2:
+        -:    3:/*
+        -:    4: * Insertion Sort
+        -:    5: * Mantém v[0..i-1] ordenado. Pega a "chave" v[i] e desloca para a
+        -:    6: * direita os elementos maiores que ela, abrindo espaço para inseri-la.
+        -:    7: *
+        -:    8: * Critério de "trocas" (movimentações): cada deslocamento v[j+1] = v[j]
+        -:    9: * conta 1. A cópia final da chave só conta se ela mudou de lugar.
+        -:   10: * Melhor caso (já ordenado): n-1 comparações e 0 movimentações -> O(n).
+        -:   11: */
+        5:   12:void insertionSort(int v[], int n, Metricas *m) {
+       18:   13:    for (int i = 1; i < n; i++) {
+       13:   14:        int chave = v[i];
+       13:   15:        int j = i - 1;
+        -:   16:
+       29:   17:        while (j >= 0) {
+       23:   18:            m->comparacoes++;
+       23:   19:            if (v[j] <= chave) {
+        7:   20:                break;                  /* achou a posição: para */
+        -:   21:            }
+       16:   22:            v[j + 1] = v[j];            /* desloca o maior para a direita */
+       16:   23:            m->trocas++;
+       16:   24:            j--;
+        -:   25:        }
+        -:   26:
+       13:   27:        if (j + 1 != i) {
+        8:   28:            v[j + 1] = chave;           /* insere a chave no espaço aberto */
+        8:   29:            m->trocas++;
+        -:   30:        }
+        -:   31:    }
+        5:   32:}

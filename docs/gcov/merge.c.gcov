@@ -1,0 +1,64 @@
+        -:    0:Source:src/avancados/merge.c
+        -:    1:#include <stdio.h>
+        -:    2:#include <stdlib.h>
+        -:    3:#include "../metricas.h"
+        -:    4:
+        -:    5:/*
+        -:    6: * Merge Sort
+        -:    7: * Divide o vetor ao meio, ordena cada metade recursivamente e
+        -:    8: * intercala (merge) as duas metades ordenadas usando um vetor auxiliar.
+        -:    9: *
+        -:   10: * Critério de "trocas" (movimentações): cada cópia de um elemento para o
+        -:   11: * auxiliar e de volta para v conta 1.
+        -:   12: */
+        -:   13:
+        -:   14:/* Intercala v[ini..meio] e v[meio+1..fim], ambos já ordenados */
+    10012:   15:static void intercalar(int v[], int aux[], int ini, int meio, int fim, Metricas *m) {
+    10012:   16:    int i = ini, j = meio + 1, k = ini;
+        -:   17:
+   130451:   18:    while (i <= meio && j <= fim) {
+   120439:   19:        m->comparacoes++;
+   120439:   20:        if (v[i] <= v[j]) {             /* <= mantém o algoritmo estável */
+    61308:   21:            aux[k++] = v[i++];
+        -:   22:        } else {
+    59131:   23:            aux[k++] = v[j++];
+        -:   24:        }
+   120439:   25:        m->trocas++;
+        -:   26:    }
+    17735:   27:    while (i <= meio) {                 /* sobras da metade esquerda */
+     7723:   28:        aux[k++] = v[i++];
+     7723:   29:        m->trocas++;
+        -:   30:    }
+    15506:   31:    while (j <= fim) {                  /* sobras da metade direita */
+     5494:   32:        aux[k++] = v[j++];
+     5494:   33:        m->trocas++;
+        -:   34:    }
+   143668:   35:    for (k = ini; k <= fim; k++) {      /* copia de volta para v */
+   133656:   36:        v[k] = aux[k];
+   133656:   37:        m->trocas++;
+        -:   38:    }
+    10012:   39:}
+        -:   40:
+    20028:   41:static void mergeRec(int v[], int aux[], int ini, int fim, Metricas *m) {
+    20028:   42:    if (ini >= fim) {
+    10016:   43:        return;                         /* 0 ou 1 elemento: já ordenado */
+        -:   44:    }
+    10012:   45:    int meio = ini + (fim - ini) / 2;   /* evita overflow de (ini+fim) */
+    10012:   46:    mergeRec(v, aux, ini, meio, m);
+    10012:   47:    mergeRec(v, aux, meio + 1, fim, m);
+    10012:   48:    intercalar(v, aux, ini, meio, fim, m);
+        -:   49:}
+        -:   50:
+        6:   51:void mergeSort(int v[], int n, Metricas *m) {
+        6:   52:    if (n < 2) {
+        2:   53:        return;
+        -:   54:    }
+        -:   55:    /* Vetor auxiliar alocado UMA vez, aqui dentro (exigência do enunciado) */
+        4:   56:    int *aux = malloc((size_t)n * sizeof(int));
+        4:   57:    if (aux == NULL) {
+    #####:   58:        fprintf(stderr, "mergeSort: falha ao alocar memoria\n");
+    #####:   59:        return;
+        -:   60:    }
+        4:   61:    mergeRec(v, aux, 0, n - 1, m);
+        4:   62:    free(aux);
+        -:   63:}

@@ -1,0 +1,52 @@
+        -:    0:Source:src/avancados/heap.c
+        -:    1:#include "../metricas.h"
+        -:    2:
+        -:    3:/*
+        -:    4: * Heap Sort
+        -:    5: * 1) Constrói um max-heap no próprio vetor (filhos de i: 2i+1 e 2i+2).
+        -:    6: * 2) Repetidamente troca a raiz (maior) com o último elemento do heap,
+        -:    7: *    diminui o heap e restaura a propriedade com "peneirar" (heapify).
+        -:    8: * O(n log n) em todos os casos, sem memória extra.
+        -:    9: */
+        -:   10:
+   124250:   11:static void trocar(int v[], int a, int b, Metricas *m) {
+   124250:   12:    int aux = v[a];
+   124250:   13:    v[a] = v[b];
+   124250:   14:    v[b] = aux;
+   124250:   15:    m->trocas++;
+   124250:   16:}
+        -:   17:
+        -:   18:/* Desce v[i] até a posição correta em um heap de tamanho n */
+    15019:   19:static void peneirar(int v[], int n, int i, Metricas *m) {
+   114238:   20:    while (1) {
+   129257:   21:        int maior = i;
+   129257:   22:        int esq = 2 * i + 1;
+   129257:   23:        int dir = 2 * i + 2;
+        -:   24:
+   129257:   25:        if (esq < n) {
+   117719:   26:            m->comparacoes++;
+   117719:   27:            if (v[esq] > v[maior]) maior = esq;
+        -:   28:        }
+   129257:   29:        if (dir < n) {
+   117698:   30:            m->comparacoes++;
+   117698:   31:            if (v[dir] > v[maior]) maior = dir;
+        -:   32:        }
+   129257:   33:        if (maior == i) {
+    15019:   34:            return;                     /* pai já é maior que os filhos */
+        -:   35:        }
+   114238:   36:        trocar(v, i, maior, m);
+   114238:   37:        i = maior;                      /* continua descendo */
+        -:   38:    }
+        -:   39:}
+        -:   40:
+        6:   41:void heapSort(int v[], int n, Metricas *m) {
+        -:   42:    /* Fase 1: constrói o max-heap a partir do último nó com filhos */
+     5013:   43:    for (int i = n / 2 - 1; i >= 0; i--) {
+     5007:   44:        peneirar(v, n, i, m);
+        -:   45:    }
+        -:   46:    /* Fase 2: move o maior para o fim e reduz o heap */
+    10018:   47:    for (int fim = n - 1; fim > 0; fim--) {
+    10012:   48:        trocar(v, 0, fim, m);
+    10012:   49:        peneirar(v, fim, 0, m);
+        -:   50:    }
+        6:   51:}

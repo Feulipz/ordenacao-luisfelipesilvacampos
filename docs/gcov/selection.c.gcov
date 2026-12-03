@@ -1,0 +1,29 @@
+        -:    0:Source:src/basicos/selection.c
+        -:    1:#include "../metricas.h"
+        -:    2:
+        -:    3:/*
+        -:    4: * Selection Sort
+        -:    5: * Para cada posição i, procura o MENOR elemento em v[i..n-1]
+        -:    6: * e o coloca em v[i] com uma única troca.
+        -:    7: * Comparações: sempre n(n-1)/2, qualquer que seja a entrada.
+        -:    8: * Trocas: no máximo n-1 (só troca se o mínimo não já estiver em i).
+        -:    9: */
+        5:   10:void selectionSort(int v[], int n, Metricas *m) {
+       18:   11:    for (int i = 0; i < n - 1; i++) {
+       13:   12:        int min = i;
+        -:   13:
+       48:   14:        for (int j = i + 1; j < n; j++) {
+       35:   15:            m->comparacoes++;
+       35:   16:            if (v[j] < v[min]) {
+       11:   17:                min = j;
+        -:   18:            }
+        -:   19:        }
+        -:   20:
+       13:   21:        if (min != i) {
+        6:   22:            int aux = v[i];
+        6:   23:            v[i] = v[min];
+        6:   24:            v[min] = aux;
+        6:   25:            m->trocas++;
+        -:   26:        }
+        -:   27:    }
+        5:   28:}

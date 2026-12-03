@@ -1,0 +1,78 @@
+        -:    0:Source:src/avancados/quick.c
+        -:    1:#include "../metricas.h"
+        -:    2:
+        -:    3:/*
+        -:    4: * Quick Sort
+        -:    5: * Escolhe um pivô, particiona o vetor (menores à esquerda, maiores à
+        -:    6: * direita) e ordena cada parte recursivamente.
+        -:    7: *
+        -:    8: * ESCOLHA DO PIVÔ: mediana de três (v[ini], v[meio], v[fim]).
+        -:    9: * Com pivô fixo no primeiro/último elemento, uma entrada já ordenada
+        -:   10: * gera partições de tamanho n-1 e 0 -> O(n²) e recursão de profundidade n
+        -:   11: * (estouro de pilha com n = 500.000). A mediana de três evita isso
+        -:   12: * nas entradas crescente e decrescente.
+        -:   13: *
+        -:   14: * Partição de Hoare: dois índices andam um em direção ao outro.
+        -:   15: * Recursão na parte MENOR e laço na maior: profundidade O(log n).
+        -:   16: */
+        -:   17:
+       12:   18:static void trocar(int v[], int a, int b, Metricas *m) {
+       12:   19:    int aux = v[a];
+       12:   20:    v[a] = v[b];
+       12:   21:    v[b] = aux;
+       12:   22:    m->trocas++;
+       12:   23:}
+        -:   24:
+        -:   25:/* Devolve o VALOR da mediana entre v[ini], v[meio] e v[fim] */
+     5917:   26:static int medianaDeTres(const int v[], int ini, int fim, Metricas *m) {
+     5917:   27:    int a = v[ini];
+     5917:   28:    int b = v[ini + (fim - ini) / 2];
+     5917:   29:    int c = v[fim];
+        -:   30:
+     5917:   31:    m->comparacoes++;
+     5917:   32:    if (a < b) {
+     4098:   33:        m->comparacoes++;
+     4098:   34:        if (b < c) return b;                    /* a < b < c */
+        2:   35:        m->comparacoes++;
+        2:   36:        return (a < c) ? c : a;
+        -:   37:    }
+     1819:   38:    m->comparacoes++;
+     1819:   39:    if (a < c) return a;                        /* b <= a < c */
+        6:   40:    m->comparacoes++;
+        6:   41:    return (b < c) ? c : b;
+        -:   42:}
+        -:   43:
+     5922:   44:static void quickRec(int v[], int ini, int fim, Metricas *m) {
+    11839:   45:    while (ini < fim) {
+     5917:   46:        int pivo = medianaDeTres(v, ini, fim, m);
+     5917:   47:        int i = ini, j = fim;
+        -:   48:
+    17760:   49:        while (i <= j) {
+    60546:   50:            while (m->comparacoes++, v[i] < pivo) i++;
+    64950:   51:            while (m->comparacoes++, v[j] > pivo) j--;
+     5926:   52:            if (i <= j) {
+     5925:   53:                if (i != j) {
+       12:   54:                    trocar(v, i, j, m);
+        -:   55:                }
+     5925:   56:                i++;
+     5925:   57:                j--;
+        -:   58:            }
+        -:   59:        }
+        -:   60:
+        -:   61:        /* Agora v[ini..j] <= pivo <= v[i..fim] */
+     5917:   62:        if (j - ini < fim - i) {
+     4409:   63:            quickRec(v, ini, j, m);             /* recursão na parte menor */
+     4409:   64:            ini = i;                            /* laço continua na maior */
+        -:   65:        } else {
+     1508:   66:            quickRec(v, i, fim, m);
+     1508:   67:            fim = j;
+        -:   68:        }
+        -:   69:    }
+     5922:   70:}
+        -:   71:
+        7:   72:void quickSort(int v[], int n, Metricas *m) {
+        7:   73:    if (n < 2) {
+        2:   74:        return;
+        -:   75:    }
+        5:   76:    quickRec(v, 0, n - 1, m);
+        -:   77:}
